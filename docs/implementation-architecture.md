@@ -14,148 +14,32 @@ Swing renders saved values in Plan, Evidence, Timeline, Hypotheses, Assessment, 
 
 Updated UML: [class model](uml/implemented-system.puml), [runtime sequences](uml/runtime-sequences.puml), and the three PNG class views. The Stage 1 use-case actors/goals are retained; no features or patterns are replaced.
 
-## Earlier service architecture through Steps 9–12
+## Application boundaries
 
-This describes implemented service collaborations. Swing/CLI views, model analysis,
-autonomous orchestration, persistence and both interfaces are now connected.
-
-```mermaid
-classDiagram
-    class AgentController {
-        start(Request)
-        clarifyScope(id, scope)
-        acceptRulePlan(id)
-        importLogs(id, path)
-        execute(id, call)
-    }
-    class AgentEngine {
-        plan(request, investigation)
-        acceptRulePlan(investigation)
-        beginQuerySession(investigation)
-        query(investigation, call, session)
-    }
-    class Investigation {
-        snapshot()
-        setPlan(plan)
-        addEvidence(result)
-        validateImport(datasetId)
-        recordImport(datasetId, summary)
-        recordAction(action, outcome, ids)
-    }
-    class PlanningStrategy {
-        <<interface>>
-        createPlan(context)
-    }
-    class LLMPlanningStrategy
-    class LLMGateway {
-        <<interface>>
-        complete(prompt)
-    }
-    class OllamaAdapter
-    class ModelBudget
-    class PlanningPrompt
-    class ModelPlanParser
-    class RulePlanningStrategy
-    class PlanValidator {
-        validate(plan, context)
-    }
-    class ToolExecutor
-    class Session {
-        validate(call)
-        execute(call)
-        acceptEvidenceIndicators(indicators)
-    }
-    class ToolCommand {
-        <<interface>>
-        execute(call)
-    }
-    class LocalQueryCommand
-    class LogSearchCommand
-    class UserActivityCommand
-    class IndicatorLookupCommand
-    class DatasetStore
-    class LogImporter
-    class ResultVerifier
-    class CaseEvidence
-    class EventBus
-    class ProgressListener {
-        <<interface>>
-        update(event)
-    }
-    AgentController --> AgentEngine
-    AgentController --> LogImporter
-    AgentController --> Investigation
-    AgentEngine --> PlanningStrategy
-    RulePlanningStrategy ..|> PlanningStrategy
-    LLMPlanningStrategy ..|> PlanningStrategy
-    LLMPlanningStrategy --> LLMGateway
-    LLMPlanningStrategy --> PlanValidator
-    LLMPlanningStrategy --> ModelBudget
-    LLMPlanningStrategy --> PlanningPrompt
-    LLMPlanningStrategy --> ModelPlanParser
-    OllamaAdapter ..|> LLMGateway
-    RulePlanningStrategy --> PlanValidator
-    AgentEngine --> PlanValidator
-    PlanValidator --> ToolExecutor
-    AgentEngine --> ToolExecutor
-    ToolExecutor *-- Session
-    Session --> ToolCommand
-    LocalQueryCommand ..|> ToolCommand
-    LogSearchCommand --|> LocalQueryCommand
-    UserActivityCommand --|> LocalQueryCommand
-    IndicatorLookupCommand --|> LocalQueryCommand
-    LocalQueryCommand --> DatasetStore
-    LogImporter --> DatasetStore
-    AgentEngine --> ResultVerifier
-    AgentEngine --> CaseEvidence
-    ResultVerifier --> DatasetStore
-    CaseEvidence --> DatasetStore
-    AgentEngine --> Investigation
-    AgentController --> EventBus
-    AgentEngine --> EventBus
-    EventBus o-- ProgressListener
-```
-
-| Boundary | Implemented behavior | Evidence |
+| Boundary | Responsibility | Verification |
 | --- | --- | --- |
-| MVC application/model | Controller owns one active case; engine and importer update the aggregate; views use the shared dispatcher | ApplicationFlowTest |
-| Strategy | Engine delegates to model/rule strategies and independently validates output; model repair/budgets and explicit rule approval are enforced | PlanningTest, ApplicationFlowTest |
-| Command | Scoped session validates and dispatches read-only concrete queries; result sources are checked before attachment | ToolExecutorTest, ApplicationFlowTest |
-| Observer | Immutable progress values, independent listeners and callback failure isolation | EvidenceIntegrationTest, ApplicationFlowTest |
-| Adapter | Bounded Ollama HTTP requests, response parsing, typed errors and complete-body timeouts; real service unavailable | OllamaAdapterTest, ModelPlanningTest |
+| MVC | ApplicationSession composes both views; ActionDispatcher routes actions to AgentController; Investigation guards accepted state. | ApplicationFlowTest and shared CLI/Swing checks |
+| Strategy | LLMPlanningStrategy and explicitly approved RulePlanningStrategy implement PlanningStrategy.createPlan(context, budget). PlanValidator independently checks scope, registry tools and dependencies. SeverityPolicy fixes the score independently of synthesis. | PlanningTest, ModelPlanningTest and analysis checks |
+| Command | ToolExecutor.Session validates and dispatches LogSearchCommand, UserActivityCommand and IndicatorLookupCommand against DatasetStore. | ToolExecutorTest and evidence integration checks |
+| Observer | EventBus delivers immutable progress to isolated ProgressListener callbacks; audit entries remain durable case data. | EvidenceIntegrationTest and Swing checks |
+| Adapter | ModelGatewayFactory selects OllamaAdapter or OpenAICompatibleAdapter through LLMGateway; ModelHttpTransport bounds requests and sanitizes failures. | Adapter fixtures and separately recorded live Qwen checks |
 
-Import is synchronous: controller preflights the case before LogImporter stages/validates input,
-DatasetStore atomically publishes its version, and Investigation records the summary.
-A changed version invalidates the plan and old engine sessions, marks assessment stale, and keeps
-historical evidence. Rejected/unchanged duplicate imports preserve the prior version and analysis.
+## Import and retrieval
 
-Retrieval binds a session to case identity and immutable scope. After dispatch, ResultVerifier
-checks source identity, payload, provenance, query scope/filters and metadata. Investigation
-atomically accepts unique records and audits their IDs. CaseEvidence resolves only accepted,
-canonical in-scope event records to authorize enrichment in the same session; budget and duplicate
-history are preserved. A manual query starts its own operation budget; autonomous collections
-must keep one session.
+AgentController preflights state before LogImporter validates the entire batch. DatasetStore publishes an immutable version atomically; Investigation records the summary. A changed version invalidates the plan and old sessions, marks analysis stale and preserves historical evidence. Rejected batches and unchanged duplicate imports preserve the previous version.
 
-Planning requires complete scope and explicit approval for a RULE plan. PlanValidator enforces
-the real registry/scope constraints, unique canonical calls, configured size, revisions 0–2 and
-prerequisites referring to earlier steps. Plan.next observes those prerequisites. Neither rule
-planning nor validation executes retrieval. MODEL origin in a proposal is metadata, not evidence
-that real inference occurred: integration is implemented, but tests use fake servers and the local real-service check failed.
+Retrieval sessions bind case identity, immutable scope, attempt counters and duplicate-call history. ResultVerifier checks source identity, canonical payload, provenance, filters and metadata before Investigation attaches unique evidence. CaseEvidence authorizes indicator enrichment only from accepted in-scope event records. A manual query starts a separate operation budget; an autonomous run retains one session.
 
-Snapshots retain target type/feed selection and plans retain origin/prerequisites. Backward
-Java constructors preserve earlier component callers; no durable case files exist to migrate yet.
-The future JSON repository must serialize and validate these fields. Controller save/open/export
-route through ports; their concrete file implementations are not supplied by these increments.
+## Planning and model requests
 
-The model Strategy uses a bundle-owned planning-v1 template and JSON-encoded case context.
-Only allowed registry tools, selected scope/feed and accepted indicators can authorize proposed
-calls. ModelPlanParser rejects unsupported fields and assigns application-owned UUID/revision/origin.
-One repair and one transient retry per planning operation share ModelBudget; autonomous run
-integration must pass the same six-call counter to later model work rather than recreate it.
+Complete scope is required for planning. Missing scope remains DRAFT. Explicit rule approval selects a labeled RULE plan; model failure never silently selects it. PlanValidator enforces allowed tools, unique calls, revisions 0-2 and prerequisites on earlier steps. Planning itself does not retrieve evidence.
 
-OllamaAdapter performs one non-streaming /api/generate attempt with request/response byte caps,
-strict completion-envelope parsing, no redirects and one end-to-end timeout covering the body.
-Provider failures remain typed and sanitized. Caller interruption cancels the pending request and
-preserves the interrupt flag. Successful accepted model plans record known model/prompt identifiers;
-fake transport verification does not establish actual Qwen generation or usage.
-Saved PAUSED cases explicitly revalidate their unchanged plan through AgentController.resume / AgentEngine.revalidate. This works at revision 2 without another model call or plan revision reset.
+Planning uses the bundled planning-v1 template and JSON-encoded context. ModelPlanParser rejects unsupported fields and assigns application-owned IDs, revisions and origin. One repair and one transient retry share ModelBudget with subsequent run analysis. Saved PAUSED cases use AgentController.resume and AgentEngine.revalidate to validate the unchanged plan without a model call or revision reset.
+
+Adapters issue one bounded HTTP attempt with strict response parsing, no redirects and an end-to-end body deadline. The application owns retries. Successful plans record available model/prompt identifiers. Deterministic transport fixtures and live Qwen measurements are distinguished in the [verification record](verification-log.md).
+
+## Persistence and presentation
+
+JsonCaseRepository validates snapshot identity, references and monotonic revisions before AtomicFiles replaces the case file. DatasetStore persists retained event and feed versions separately. A case snapshot does not replace its source store. Keep both in backups and avoid concurrent writers. An archived case can remain inspectable even when its source dataset is unavailable for new retrieval.
+
+ReportService formats accepted snapshot values without inference. GUI preview and CLI preview/export use the same service. Existing exports require GUI confirmation or the CLI overwrite switch. See the [feature mapping](feature-implementation-mapping.md) for each workflow's classes, methods and original requirement.

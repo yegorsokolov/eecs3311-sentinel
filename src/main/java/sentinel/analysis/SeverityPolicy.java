@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.util.*;
 import sentinel.domain.*;
 
-/** Stage 1 contract scaffold; business behavior is pending. */
 public interface SeverityPolicy {
     Severity assess(Facts facts);
 }

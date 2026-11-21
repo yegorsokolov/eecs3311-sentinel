@@ -1,8 +1,6 @@
 # Reproducing Sentinel for review
 
-The course's full Project Instructions and separate Stage 2 Instructions do not prescribe the instructor's operating system, hardware, cloud provider, or an exact marking command. Do not assume a Linux VPS is required by the assignment.
-
-The Stage 2 Instructions require a public repository with complete source, GUI and CLI, at least one working LLM integration, a README with prerequisites/install/configuration/launch/examples, dependency/build files, safe sample data, and accessible feature demonstration videos collectively showing both interfaces. Stage 2 requires basic verification; the full deterministic test and KUMA behavioral-validation requirements remain Stage 3 work. The final full-project instructions require test-running instructions, test counts/results, meaningful failure analysis, improvements, and retesting.
+This guide reproduces the Stage 2 build and live synthetic workflow. See the [verification record](verification-log.md) for dated results and limitations, the [standalone CLI example](../README.md) for task-file execution, and the [feature mapping](feature-implementation-mapping.md) for requirement traceability.
 
 ## Windows or desktop Linux
 
@@ -26,4 +24,4 @@ bash scripts/test-linux.sh
 
 The check prints OS/memory/disk details, runs Python setup tests, installs/starts portable Ollama, downloads and warms Qwen, configures `.env`, runs Maven verification, and checks real completion and validated model planning through Sentinel. It then runs a synthetic CLI investigation, checks COMPLETE / 7 HIGH and a cited follow-up, and verifies Markdown export and case reopen. Each run uses separate storage under `runtime/test-runs/`. Any failing stage exits nonzero. It does not claim GUI verification or replace KUMA behavioral evaluation. Do not use `--launch` on a server without a graphical desktop.
 
-This command passed on a fresh Ubuntu 24.04.5 x86-64 VPS on October 29, 2026 (Toronto), including all 18 setup tests, 404 Java tests and the real Qwen/CLI checks. The tested VPS had 4 shared vCPUs and 12 GiB RAM; this is an observed configuration, not a minimum specification. See [model setup](model-setup.md) for timings, cleanup and remaining platform limits.
+This command passed on a fresh Ubuntu 24.04.5 x86-64 VPS on October 29, 2026 (Toronto), including all 18 setup tests, 404 Java tests and the real Qwen/CLI checks. The tested VPS had 4 shared vCPUs and 12 GiB RAM; this is an observed configuration, not a minimum specification. See [model setup](model-setup.md) for timings and remaining platform limits.

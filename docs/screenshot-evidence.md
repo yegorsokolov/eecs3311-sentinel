@@ -1,6 +1,6 @@
 # Feature screenshot evidence
 
-Captured on 21 November 2026 from the running Java application with synthetic local data and local Qwen2.5 7B. These are application captures, not mockups. The report embeds one screenshot for each feature and a standalone CLI example. Existing GUI/CLI videos remain in [the demonstration index](demonstration-index.md).
+Captured on 21 November 2026 from the running Java application with synthetic local data and local Qwen2.5 7B. The report embeds one screenshot for each feature and a standalone CLI example. Existing GUI/CLI videos remain in [the demonstration index](demonstration-index.md).
 
 The sequence uses case b080b567-c20d-480c-8efd-d9631f8ef9e6 and dataset screenshot_preview_20261121 v1. Images show successive saved revisions: initial rule-plan analysis, retrieval/import/export, then model replanning and another completed GUI run. Rule collection still invokes real Qwen for analysis. CLI wrappers decode the actual JSON envelope for display.
 
@@ -24,5 +24,3 @@ The sequence uses case b080b567-c20d-480c-8efd-d9631f8ef9e6 and dataset screensh
 Original requirements come from Sentinel_Stage_1_Design_Report_V3.docx, Section 3. Every feature comparison is in [feature implementation mapping](feature-implementation-mapping.md) and the updated [Word report](stage2-report.docx) / [PDF report](stage2-report.pdf). Image hashes and capture dimensions are recorded in [the manifest](screenshots/capture-manifest.json).
 
 The first GUI answer was unavailable before its session reloaded the externally imported dataset. The retried CLI answer succeeded with four citations and was restored in Conversation; both outcomes remain visible. Restart/reopen with the same storage and use one writer per dataset. Citation validity does not establish that a model interpretation is correct.
-
-All 14 screenshot assets were retaken with the pointer parked below the captured frame. GUI images frame the scope/tool controls and result area; CLI images frame the actual console output. The pointer and its halo remain outside the chosen frames. Displayed evidence and text were not retouched.

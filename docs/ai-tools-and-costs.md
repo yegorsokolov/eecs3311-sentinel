@@ -27,9 +27,9 @@ Using the [official Standard credit rates](https://learn.chatgpt.com/docs/pricin
 - GPT-6.1 Sol: 50 credits per million uncached input tokens, 2.5 per million cached input tokens and 250 per million output tokens.
 - GPT-6 Astra: 250 credits per million uncached input tokens, 25 per million cached input tokens and 1,250 per million output tokens.
 
-Formula: `((input - cached input) � input rate + cached input � cached rate + output � output rate) / 1,000,000`.
+Formula: `((input - cached input) * input rate + cached input * cached rate + output * output rate) / 1,000,000`.
 
-The resulting approximately 1,515 credits is a Standard-rate usage equivalent, including requests covered by the subscription. It is not a verified purchased-credit debit, an API invoice or an additional charge on top of the US$60 purchases. Historical rates and speed settings may differ; the retained records do not establish a billable speed multiplier for every response. Applying current Standard rates consistently provides a comparison, not a reconstruction of final billing.
+The resulting approximately 1,515 credits is a Standard-rate usage equivalent, including requests covered by the subscription. It is not a verified purchased-credit debit, an API invoice or an additional charge on top of the US$60 purchases. Historical rates and speed settings may differ; the retained records do not establish a billable speed multiplier for every response. Applying those historical Standard rates consistently provides a comparison, not a reconstruction of final billing.
 
 The same method gives approximately 1,878 credit-equivalent units for other recorded projects/tasks in the comparison period. Sentinel therefore represents 44.6% of the combined model-weighted usage, with 55.4% attributed to other work. Working directory is an attribution heuristic: mixed-purpose sessions can contain work outside their initial directory. Missing history and differing use of included allowance can also change the true billed allocation.
 
@@ -50,6 +50,6 @@ These alternatives must not be added together. The full monthly fee remains US$2
 
 Local Qwen is separate from the subscription used to develop Sentinel. It runs on existing hardware through Ollama; no hosted inference API fee was incurred in the recorded local verification. Portable Ollama with CUDA 12 passed real completion, validated planning, synthesis and cited follow-up. Qwen occupies about 4.7 GB; installed manifest digest: `845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`.
 
-Temporary Linux verification also incurred an estimated US$0.02925 before tax in compute costs across attempts; this was a provisioned-lifetime estimate, not an invoice. The temporary instances and keys were removed. See the [verification log](verification-log.md) for environment, timings and limitations.
+Temporary Linux verification also incurred an estimated US$0.02925 before tax in compute costs across attempts; this was a provisioned-lifetime estimate, not an invoice. See the [verification log](verification-log.md) for environment, timings and limitations.
 
-I direct, review and approve the documentation, with Codex assistance in drafting, editing and checking consistency with the implementation. See the [collaboration log](ai-collaboration-log.md) for representative contributions. Project-wide Qwen tokens, hardware/electricity and exact project-level billed Codex credits remain unmeasured. The figures above supersede the earlier statement that the subscription price and all local-history token totals were unavailable.
+I direct, review and approve the documentation, with Codex assistance in drafting, editing and checking consistency with the implementation. See the [collaboration log](ai-collaboration-log.md) for representative contributions. Project-wide Qwen tokens, hardware/electricity and exact project-level billed Codex credits remain unmeasured.

@@ -143,7 +143,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 
 On Linux/macOS use `sh mvnw --batch-mode verify`. The packaged application is `target/sentinel-0.1.0-SNAPSHOT.jar`; test reports are under `target/surefire-reports/`. Configuration diagnostics do not contact the model.
 
-The latest verified Java build passed 516 tests with no failures, errors or skips. Automated tests use local fixtures and fake providers rather than requiring live Qwen. A fresh Windows checkout also passed 18 setup helper tests and replayed the synthetic case in both Swing and CLI using live Qwen. Both reached COMPLETE / 7 HIGH and verified cited follow-up, report export and case restoration. See the verification record for the scope and limits of individual checks.
+The Java build verified on November 4, 2026 passed 516 tests with no failures, errors or skips. Automated tests use local fixtures and fake providers rather than requiring live Qwen. A fresh Windows checkout also passed 18 setup helper tests and replayed the synthetic case in both Swing and CLI using live Qwen. Both reached COMPLETE / 7 HIGH and verified cited follow-up, report export and case restoration. See the verification record for the scope and limits of individual checks.
 
 For native Linux reproduction, including setup-helper checks and real Qwen integration:
 

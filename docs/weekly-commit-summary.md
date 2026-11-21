@@ -1,6 +1,6 @@
 # Weekly commit summary
 
-Counts reflect published implementation and test commits through November 5, 2026. Dates use Toronto local time. Each period requires five meaningful commits. Documentation and initial scaffolding are excluded.
+Counts reflect published implementation and test commits through November 4, 2026. Dates use Toronto local time. Each period requires five meaningful commits. Documentation and initial scaffolding are excluded.
 
 | Period | Dates (2026) | Meaningful commits | Minimum |
 | --- | --- | ---: | ---: |

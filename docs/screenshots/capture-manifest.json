@@ -256,15 +256,15 @@
     "embeddedImages": 16,
     "preservedExternalTargets": 52,
     "retainedUmlImages": 3,
-    "visualReview": "13 updated report pages visually inspected; the other 12 pages are pixel-identical to the previously reviewed PDF.",
-    "docxSha256": "8bac7dc0670a5965f89941440525895e632a33dc383080aa5f235eb0929013ab",
-    "pdfSha256": "07864850c2215478d3071d06d591812e0e54631150bda0b5e97680e198f29f32"
+    "docxSha256": "cb5b543724a2b2448fed1bfa93dc42cc23a7ea9d7d8148bbae225e038e424473",
+    "pdfSha256": "cbb196bd3feae3d5c9b5c583ef4fdd6e8d7f29a64651f75e2bf710fd3ccdc5b3",
+    "reviewDate": "2026-11-21",
+    "visualReview": "Changed pages 1, 21 and 22 visually reviewed; the remaining 22 pages are pixel-identical to the previously reviewed report."
   },
   "retake": {
     "date": "2026-11-21",
     "assets": 14,
     "cursorExcluded": true,
-    "method": "Fresh application captures; pointer parked below the GUI frame before capture. GUI output frames exclude the lower question/progress strip. CLI frames use the visible console bounds. No displayed evidence or text was retouched.",
-    "visualReview": "13 updated report pages visually inspected; the other 12 pages are pixel-identical to the previously reviewed PDF."
+    "method": "Fresh application captures; pointer parked below the GUI frame before capture. GUI output frames exclude the lower question/progress strip. CLI frames use the visible console bounds. No displayed evidence or text was retouched."
   }
 }
