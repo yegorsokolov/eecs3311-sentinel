@@ -144,3 +144,17 @@ Submission-document correction — November 4: the Word report now records publi
 On November 4, 2026, a fresh clone of published commit `13329b5` passed 516 Java tests with zero failures, errors or skips and all 18 setup helper checks. The Windows setup script completed using a copied Ollama and Qwen cache after the full dependency download was stopped for slow transfer. It launched Swing and passed live Qwen completion in 2.47 seconds and validated model planning in 22.07 seconds.
 
 Separate GUI and CLI replays used the synthetic account takeover scenario and real local Qwen. Both reached COMPLETE / 7 HIGH, preserved evidence and cited answers after reopening, and exported Markdown. The GUI also passed the six-to-two and empty result display checks. The CLI passed all 13 replay checks and the published PowerShell demo completed independently. Both paths marked the assessment STALE after new evidence. The temporary installation was removed after testing. This records a smoke test of the published application and cached setup path.
+
+## Documentation and screenshot verification — 21 November 2026
+
+Captured actual GUI results for F01–F12 and CLI results for standalone execution and typed account activity. The accepted Stage 1 V3 feature descriptions and outputs were checked against each implementation; the report now states original requirements and changes with reasons. Original feature-video links and the three UML images are preserved.
+
+A fresh synthetic case reached COMPLETE / 7 HIGH using live Qwen analysis. The GUI performed scoped log search, activity and indicator queries, duplicate import, Markdown export, model replanning and another complete run. A cited follow-up succeeded after a prior unavailable outcome; both outcomes remain visible. The exact new README task-file example also reached COMPLETE / 7 HIGH and exported its Markdown report (case c5102352-56a3-456a-8089-2aa11095b8a8). This documentation check did not rerun the historical 516-test Java build.
+
+See [screenshot evidence](screenshot-evidence.md) and [capture manifest](screenshots/capture-manifest.json) for screenshot provenance and artifact hashes. The DOCX was exported through installed Word after the packaged render_docx.py reported that LibreOffice was unavailable; the resulting PDF pages were rendered to PNGs for visual review.
+
+Final report validation: 25 PDF pages visually inspected; 12 original-requirement statements and 12 change explanations; 16 embedded images (12 feature screenshots, one standalone CLI screenshot and three retained UML diagrams). All 52 original external link targets and the three original UML image hashes were retained. No layout clipping or overflow was observed.
+
+### Cursor-free screenshot retakes
+
+Retook all 14 screenshot assets from the running GUI and CLI, with the pointer parked outside the selected image frames. Replaced all 13 report screenshot placements and preserved the three UML diagrams. Captions now match the current accepted model results (HIGH confidence and HIGH REVIEW). Rendered the 25-page Word/PDF report again; visually inspected all 13 changed pages and confirmed that the other 12 pages are pixel-identical to the previously checked render. All 52 original external link targets remain present. README options and the verified task-file example were reconfirmed and need no additional substantive update.

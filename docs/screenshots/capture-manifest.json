@@ -1,0 +1,270 @@
+{
+  "captureDate": "2026-11-21",
+  "timezone": "America/Toronto",
+  "baseline": {
+    "file": "Sentinel_Stage_1_Design_Report_V3.docx",
+    "section": "3 Feature specifications",
+    "sha256": "d2621c010c9708eb1617e2c1137a160d0282ad0c529010b6012fdb110c43a570"
+  },
+  "runtime": {
+    "java": "17.0.9",
+    "model": "qwen2.5:7b",
+    "provider": "local Ollama",
+    "jar": "target/sentinel-0.1.0-SNAPSHOT.jar",
+    "jarSha256": "8ec424cac6dfdf2df81b525edaf1d0a422727af1e08988af2ebc1e0c1d58bac6"
+  },
+  "case": {
+    "id": "b080b567-c20d-480c-8efd-d9631f8ef9e6",
+    "dataset": "screenshot_preview_20261121",
+    "version": "v1",
+    "latestStatus": "COMPLETED",
+    "latestCompleteness": "COMPLETE",
+    "severity": {
+      "score": 7,
+      "level": "HIGH",
+      "ruleIds": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "policyVersion": "1",
+      "limitations": [
+        "Asset criticality unknown; R4 contributes zero"
+      ]
+    },
+    "notes": "Successive revisions of one case were captured. Initial analysis used explicit RULE collection; later GUI planning accepted MODEL origin and a further GUI Run completed. Earlier answer failure and a successful cited retry are retained."
+  },
+  "activitySummary": {
+    "accountId": "demo-analyst",
+    "start": "2026-10-22T12:00:00Z",
+    "end": "2026-10-22T13:00:00Z",
+    "totalEvents": 6,
+    "returnedEvents": 6,
+    "successes": 1,
+    "failures": 5,
+    "unknownOutcomes": 0,
+    "distinctHosts": 1,
+    "unknownHostEvents": 0,
+    "firstEvent": "2026-10-22T12:00:00Z",
+    "lastEvent": "2026-10-22T12:06:00Z"
+  },
+  "export": {
+    "file": "gui-export.md",
+    "sha256": "93d53f831698ac21fe1de2cc741d28ebdb956fef14d9822f3ef4183fe681e5d6"
+  },
+  "readmeVerification": {
+    "caseId": "c5102352-56a3-456a-8089-2aa11095b8a8",
+    "commands": [
+      "new",
+      "import",
+      "rule",
+      "run",
+      "export"
+    ],
+    "completeness": "COMPLETE",
+    "severity": "7 HIGH",
+    "note": "Exact README PowerShell example executed with isolated case/dataset paths and real local Qwen. Export file was verified."
+  },
+  "images": [
+    {
+      "file": "F01-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "0b4d7401a721523df4d7bac247cb64024bf8b4a9537864e488050affe8991777",
+      "rawRetakeSha256": "4a63a2fe8469922897a8888ddba5266c08720052c7e683c063000b44b1bb4c71",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F02-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "b62a2f20093315fd52b970a3f6a3e30f9803f7638c32c1d8b836533b30902468",
+      "rawRetakeSha256": "39878360cee8b057c2d815abcf41a5684c9a91ab53ffa288a4266df15ab08d35",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F03-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "816809912e453684106271be898c0d43e2bce9d766b51a8d2a6f8f2c4f2bb894",
+      "rawRetakeSha256": "5f8113d84b890829132a7e219752bb9a723f49f1d96c233c131579440176e613",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F04-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "ea020f6661e8235184047cfee0bfa442805a4b7029b4bcecf11bbb9d84e4ba22",
+      "rawRetakeSha256": "9c6ab2b405a975f6f71ae9145c28a07d10af62771f32f17d7d5c504e1b51127c",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F05-cli.png",
+      "width": 1083,
+      "height": 672,
+      "sha256": "78c9556ab0a6b7633733608ab9b8826fc91a738f2125770ab29cb13435160967",
+      "rawRetakeSha256": "a99a47ea494459a8d78cfee063e0ca5c5a2be7e0df009cd82f1836e52031299e",
+      "frame": [
+        134,
+        127,
+        1217,
+        799
+      ]
+    },
+    {
+      "file": "F05-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "c26acd5b4ced42583857735a08b87268a7d7896675025fe9f8d8b7c022a9c44d",
+      "rawRetakeSha256": "85fed285ac343abba149983e97b8dfb03dec7b24983d1537b7a7d8ddc7929487",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F06-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "29dc0580fb29b20198361507eccd95c86f6153f460d5573f3cc587060546b66b",
+      "rawRetakeSha256": "155851822449db376a969216324ddeed2105a12137fd5f6438aaed6957c12ef1",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F07-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "8846e7c82fcb39ff0ed01e86bbbe3de2732fe0c48151782f75af0987ec31a2f4",
+      "rawRetakeSha256": "29918c0f356cdbc89116eea4aaf86f5b214df2bcbbf0bafd9d7e856993206776",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F08-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "f0bc4bdbd3b76c55723e4bddb1039abccbdf94cb90828ce4c6864c466066d573",
+      "rawRetakeSha256": "07a2e2fc74fd6b3caaab04dc658357796a4dc709f27e662597a0dc6d4de374b5",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F09-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "e4356a07cf961cc998daf6ba8f140d63111b0b85bcef29606f39b9f0735a1f8e",
+      "rawRetakeSha256": "ff6f5acf607650bb7217ea9527395382ee72de5623adf1ef074bafe8188d9b1c",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F10-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "109b24155ba1135f44b3b941f21f2d601d2df61aa16bc7a46cd995238de88937",
+      "rawRetakeSha256": "2425bab9834ad4ae3606bf264827deb0157c2ca6d074ad1b4054b94b28a31d77",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F11-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "d47075bbd52e382c1453ae58f66c66d6d9af0580e1a57f32ec378641d24bd999",
+      "rawRetakeSha256": "18f94f6eb5ce892b5bd1c625a8125c2fd6ecfcbbac793dc6fcc075621f003e02",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "F12-gui.png",
+      "width": 1137,
+      "height": 746,
+      "sha256": "1373cc484a0ec84d7f86051c5600eca350a57462701b346f0c902d8982381b35",
+      "rawRetakeSha256": "76537434746761db593cb5a35f67e17e8db203d62453f6536f7b6c72357099af",
+      "frame": [
+        0,
+        0,
+        1137,
+        746
+      ]
+    },
+    {
+      "file": "standalone-cli.png",
+      "width": 1084,
+      "height": 664,
+      "sha256": "41a8784396e06617c22d5d685a86ed8a7b91e6549c6acbfb121c2c567ee74907",
+      "rawRetakeSha256": "baf001686d82b50ccea0205d6bbc73c6f7b8432666ba69a8d2006d147d5c2032",
+      "frame": [
+        158,
+        152,
+        1242,
+        816
+      ]
+    }
+  ],
+  "reportValidation": {
+    "pages": 25,
+    "originalRequirements": 12,
+    "changeExplanations": 12,
+    "embeddedImages": 16,
+    "preservedExternalTargets": 52,
+    "retainedUmlImages": 3,
+    "visualReview": "13 updated report pages visually inspected; the other 12 pages are pixel-identical to the previously reviewed PDF.",
+    "docxSha256": "8bac7dc0670a5965f89941440525895e632a33dc383080aa5f235eb0929013ab",
+    "pdfSha256": "07864850c2215478d3071d06d591812e0e54631150bda0b5e97680e198f29f32"
+  },
+  "retake": {
+    "date": "2026-11-21",
+    "assets": 14,
+    "cursorExcluded": true,
+    "method": "Fresh application captures; pointer parked below the GUI frame before capture. GUI output frames exclude the lower question/progress strip. CLI frames use the visible console bounds. No displayed evidence or text was retouched.",
+    "visualReview": "13 updated report pages visually inspected; the other 12 pages are pixel-identical to the previously reviewed PDF."
+  }
+}

@@ -1,0 +1,1 @@
+Investigate the synthetic account takeover for demo-analyst using the supplied local events. Explain the evidence, timeline, severity and recommended next steps.

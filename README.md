@@ -12,6 +12,7 @@ Qwen proposes collection plans and evidence-grounded explanations. Sentinel vali
 - [Verification guide](docs/reviewer-verification.md): reproduction steps and verification scope.
 - [Implementation architecture](docs/implementation-architecture.md) and [design patterns](docs/design-patterns.md).
 - [Feature mapping](docs/feature-implementation-mapping.md) and [Stage 2 report (PDF)](docs/stage2-report.pdf) or [Word version](docs/stage2-report.docx).
+- [Feature screenshots and capture evidence](docs/screenshot-evidence.md).
 - [Feature demonstration videos](docs/demonstration-index.md) and [weekly commit summary](docs/weekly-commit-summary.md).
 - [Verification results](docs/verification-log.md), [AI collaboration record](docs/ai-collaboration-log.md) and [AI tools and costs](docs/ai-tools-and-costs.md).
 
@@ -74,6 +75,61 @@ The scenario script uses supplied synthetic data, creates a case, imports events
 Commands include `new`, `import`, `query`, `plan`, `rule`, `clarify`, `revise`, `run`, `ask`, `resume`, `save`, `open`, `list`, `show`, `preview` and `export`. Existing-case operations use `--case UUID`. Successful mutations save automatically.
 
 Stdout contains a JSON Result envelope; its `message` usually contains an encoded JSON payload. Progress goes to stderr. Exit codes are 0 for successful dispatch, 2 for invalid input/rejection and 3 for operational failure. Inspect the payload and progress as well: a successful dispatch may contain a PARTIAL result or a DRAFT case with blocked planning. See the [CLI guide](docs/cli-user-guide.md) for decoding examples and full syntax.
+
+### Supported options
+
+Run one action per JVM using `java -jar target/sentinel-0.1.0-SNAPSHOT.jar COMMAND OPTIONS`. These are the supported public options; the [CLI guide](docs/cli-user-guide.md) describes tool schemas, lifecycle restrictions and JSON decoding in full.
+
+| Command | Supported options |
+| --- | --- |
+| `new` | `--request TEXT --dataset ID --version VERSION --type ACCOUNT\|INDICATOR --target VALUE --start INSTANT --end INSTANT --feed VERSION`; optional `--rule` approves basic collection planning. |
+| `import` | `--case UUID --file PATH` |
+| `query` | `--case UUID --tool logSearch\|userActivity\|indicatorLookup --args JSON` (all JSON values are strings). |
+| `plan`, `rule`, `run`, `ask` | `--case UUID`; run optionally accepts `--criticalHosts host1,host2`; ask requires `--question TEXT`. |
+| `clarify` | `--case UUID --dataset ID --version VERSION --target VALUE --start INSTANT --end INSTANT` |
+| `revise` | `--case UUID --target VALUE --start INSTANT --end INSTANT` |
+| `resume`, `save`, `open`, `show`, `preview` | `--case UUID` |
+| `list`, `gui` | Optional `--dataset ID` |
+| `export` | `--case UUID --out PATH`; `--overwrite` permits replacing an existing file. |
+| `inventory` | `--criticalHosts host1,host2`, optionally `--case UUID`; affects this process only. Prefer `run --criticalHosts`. |
+| `--help`, `--check-config` | Use alone; config diagnostics do not contact the model. |
+
+There are no `-LLMAPI` or `-input` flags. Model selection comes from local configuration; the example below reads the supplied task file in PowerShell and passes its text to `--request`. A full scope requires target/start/end. Defaults are dataset `local`, version `v0` and type `ACCOUNT`; feed selection and model settings are described in the linked guides.
+
+### Working example from a task file
+
+After building and starting Qwen as described above, run this in PowerShell 7.3+ from the project root. Each action below invokes the standalone JAR. A fresh dataset ID avoids collisions with earlier runs.
+
+```powershell
+$Java = Join-Path $env:JAVA_HOME 'bin/java.exe'
+$Jar = '.\target\sentinel-0.1.0-SNAPSHOT.jar'
+$Goal = Get-Content -LiteralPath '.\data\scenarios\account-takeover-task.txt' -Raw
+$Dataset = 'readme_' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
+
+function Invoke-SentinelPayload {
+    param([string[]]$CliArgs)
+    $Raw = & $Java -jar $Jar @CliArgs
+    if ($LASTEXITCODE -ne 0) { throw "Sentinel exited $LASTEXITCODE" }
+    $Envelope = ($Raw -join "`n") | ConvertFrom-Json
+    $Envelope.message | ConvertFrom-Json
+}
+
+$Case = Invoke-SentinelPayload -CliArgs @(
+    'new', '--dataset', $Dataset, '--request', $Goal,
+    '--target', 'demo-analyst', '--start', '2026-10-22T12:00:00Z',
+    '--end', '2026-10-22T13:00:00Z', '--feed', 'demo-feed-v1', '--rule'
+)
+$CaseId = $Case.id
+Invoke-SentinelPayload -CliArgs @('import', '--case', $CaseId,
+    '--file', '.\data\scenarios\account-takeover.json') | Out-Null
+Invoke-SentinelPayload -CliArgs @('rule', '--case', $CaseId) | Out-Null
+$Assessment = Invoke-SentinelPayload -CliArgs @('run', '--case', $CaseId)
+$Assessment | Select-Object completeness, severity | Format-List
+$Report = ".\runtime\exports\$CaseId.md"
+Invoke-SentinelPayload -CliArgs @('export', '--case', $CaseId, '--out', $Report)
+```
+
+The supplied fixture scores **7 HIGH** when asset criticality is unspecified. With an available model, expect COMPLETE and cited hypotheses/recommendations. `--rule` approves only the collection plan; analysis still uses Qwen. A model failure remains explicitly PARTIAL. To use model planning instead, replace the second `rule` invocation with `plan` and inspect the accepted plan before Run. See the [feature screenshots](docs/screenshot-evidence.md) for actual GUI and CLI results.
 
 ## Build and verification
 
