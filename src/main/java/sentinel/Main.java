@@ -14,6 +14,9 @@ public final class Main {
     }
 
     static int run(String[] args, PrintStream out, PrintStream err) {
+        if (args.length == 1 && args[0].equals("--eval-session")) {
+            return EvaluationSession.run(System.in, out, err);
+        }
         if(args.length>0 && java.util.Set.of("gui","new","import","query","run","ask","resume","rule","plan","clarify","revise","save","open","show","list","preview","export","inventory").contains(args[0])) {
             sentinel.application.ApplicationSession session=null;
             try {

@@ -133,6 +133,30 @@ The supplied fixture scores **7 HIGH** when asset criticality is unspecified. Wi
 
 ## Build and verification
 
+### Stage 3 evaluation entry point
+
+Build with `./mvnw.cmd verify` on Windows. With the repository root as the
+working directory, start one evaluation session using
+`java -jar target/sentinel-0.1.0-SNAPSHOT.jar --eval-session`. This loads the
+bundled synthetic account investigation. The process reads one UTF-8 JSON
+request per line and writes a response with the matching ID. Successive
+requests in the same process share the investigation and its recent turns.
+
+To check the protocol without a model or KUMA credentials in PowerShell,
+pipe a question that requires a scope revision:
+
+```powershell
+'{"id":"1","input":"Check all accounts.","otlp":{}}' |
+    java -jar target/sentinel-0.1.0-SNAPSHOT.jar --eval-session
+```
+
+The response should have ID `1` and output `Explicit scope revision required.`
+In-scope follow-ups use Sentinel's configured model. The draft
+[evaluation profile](evaluation/requirement.md) uses the course template's
+strategy group pending confirmation. The hosted KUMA runner uses
+`KUMA_API_KEY`. Local protocol checks can run without it. Trace export
+currently reports `telemetry_export_ok: false`.
+
 The Maven Wrapper downloads the pinned Maven distribution and dependencies on first use; no global Maven installation is required.
 
 ```powershell

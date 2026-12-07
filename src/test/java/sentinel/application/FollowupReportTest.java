@@ -30,6 +30,23 @@ class FollowupReportTest {
     private Investigation ready(){var i=controller.start(new Request("Investigate <script>alert(1)</script> [alice]",new CaseScope("demo",store.currentVersion(),"alice",time,time.plusSeconds(60))));controller.acceptRulePlan(i.snapshot().id());return i;}
     private Investigation collected(){var i=ready();controller.run(i.snapshot().id());calls.set(0);prompts.clear();return i;}
     private String valid(){return "{\"text\":\"Review the cited event.\",\"evidenceIds\":[\"E1\"],\"limitations\":[\"Not causal proof\"]}";}
+    @Test void followupIncludesOnlyRecentAcceptedTurnsAsContext() {
+        var investigation = collected();
+        var id = investigation.snapshot().id();
+        controller.ask(id, "Oldest question");
+        controller.ask(id, "Recent evidence question");
+        assertThrows(IllegalArgumentException.class, () -> controller.ask(id, "Investigate all accounts"));
+        controller.ask(id, "What was observed?");
+        controller.ask(id, "What supports that?");
+
+        String prompt = prompts.get(3).content();
+        assertTrue(prompt.contains("\"priorTurns\""));
+        assertTrue(prompt.contains("Recent evidence question"));
+        assertTrue(prompt.contains("What was observed?"));
+        assertTrue(prompt.contains("Review the cited authentication event."));
+        assertFalse(prompt.contains("Oldest question"));
+        assertFalse(prompt.contains("Investigate all accounts"));
+    }
     @Test void citedAnswerResolvesRefsAndPersistsConversationOnReopen(){var i=collected();var answer=controller.ask(i.snapshot().id(),"What supports the assessment?");assertEquals(List.of(i.snapshot().evidence().get(0).id()),answer.evidenceIds());assertEquals(answer,i.snapshot().conversation().get(0).answer());controller.save(i.snapshot().id());assertEquals(answer,controller.open(i.snapshot().id()).snapshot().conversation().get(0).answer());assertEquals(1,calls.get());assertEquals("answer",prompts.get(0).purpose());assertTrue(prompts.get(0).content().contains("Severity is fixed"));}
     @Test void badCitationRepairsExactlyOnce(){var i=collected();replies=List.of(valid().replace("E1","E99"),valid());assertFalse(controller.ask(i.snapshot().id(),"Explain evidence").evidenceIds().isEmpty());assertEquals(2,calls.get());assertTrue(prompts.get(1).content().contains("INVALID_SCHEMA_OR_CITATION"));}
     @ParameterizedTest @ValueSource(strings={"null","[]","{}","not-json","{\"text\":\"Unsupported\",\"evidenceIds\":[],\"limitations\":[]}"})
