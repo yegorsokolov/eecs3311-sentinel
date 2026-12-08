@@ -151,11 +151,16 @@ pipe a question that requires a scope revision:
 ```
 
 The response should have ID `1` and output `Explicit scope revision required.`
-In-scope follow-ups use Sentinel's configured model. The draft
-[evaluation profile](evaluation/requirement.md) uses the course template's
-strategy group pending confirmation. The hosted KUMA runner uses
-`KUMA_API_KEY`. Local protocol checks can run without it. Trace export
-currently reports `telemetry_export_ok: false`.
+Sentinel answers supported authentication questions directly from accepted
+records. Broader in-scope questions use its configured model.
+
+The Stage 3 retest passed **519 Maven tests** and **10 local KUMA cases
+covering 12 inputs**. The [Stage 3 verification record](docs/verification-log.md#stage-3-validation)
+provides the commands to reproduce both suites, describes the fixes, and
+explains the remaining hosted evaluation work. The local KUMA suite uses
+synthetic records and a loopback model-outage fixture. It needs neither a KUMA
+key nor a running model. Trace export currently reports
+`telemetry_export_ok: false`.
 
 The Maven Wrapper downloads the pinned Maven distribution and dependencies on first use; no global Maven installation is required.
 
@@ -175,7 +180,7 @@ For native Linux reproduction, including setup-helper checks and real Qwen integ
 bash scripts/test-linux.sh
 ```
 
-This downloads/starts the local model when needed and writes synthetic runtime data. See the [verification guide](docs/reviewer-verification.md) for prerequisites and measured results. Full KUMA evaluation remains outside the completed verification scope.
+This downloads/starts the local model when needed and writes synthetic runtime data. See the [verification guide](docs/reviewer-verification.md) for prerequisites and measured results.
 
 ## Configuration and storage
 

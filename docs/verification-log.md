@@ -15,6 +15,69 @@ Verification dates below distinguish automated fixtures, live model observations
 
 The November 21 documentation work did not rerun the Java suite. See [screenshot evidence](screenshot-evidence.md) for the observed revisions and outputs, and [weekly commit summary](weekly-commit-summary.md) for published implementation milestones.
 
+## Stage 3 validation
+
+The December 7 Windows retest evaluated the authentication changes in
+commit `5f20cda`. JDK 17 and Maven 3.9.9 passed 519 tests with zero failures,
+errors, or skips. The adapted course preflight passed three inputs in one
+Java session. The local KUMA 0.3.10 suite passed 10 cases and saved 12 submissions.
+
+### Run the tests
+
+From the repository root, use JDK 17 to build the runnable JAR and run the
+full deterministic suite. To run only the follow-up regression tests, use
+the second command.
+
+```powershell
+.\mvnw.cmd --batch-mode verify
+.\mvnw.cmd --batch-mode "-Dtest=FollowupReportTest" test
+```
+
+On Linux or macOS, use `sh mvnw` in place of `.\mvnw.cmd`. The JUnit
+reports are under `target/surefire-reports/`.
+
+Install the course-pinned SDK into a build-local virtual environment and run
+the ten local cases. Use a new output directory for each run.
+
+```powershell
+python -m venv target/kuma-local-venv
+& .\target\kuma-local-venv\Scripts\python.exe -m pip install "kuma-defuzex==0.3.10"
+& .\target\kuma-local-venv\Scripts\python.exe evaluation/run_local_kuma.py --output runtime/kuma-local-check
+```
+
+On Linux or macOS, use `target/kuma-local-venv/bin/python` to install
+the package and launch the runner. The runner uses `java` on PATH or the
+executable supplied with `--java`. It launches one Java session per case in a
+temporary workspace with bundled synthetic records. The model fixture returns
+HTTP 503 on loopback to verify the outage response. The factual and scope cases
+verify that they can complete without a model request. The runner saves case
+definitions, raw submissions, and `summary.json` in the output directory and
+exits nonzero if a local case fails.
+
+| Cases | Verified behavior |
+| --- | --- |
+| L01–L03 | Successful login timestamp, five failed records with five citations, and the recorded source IP. |
+| L04–L06 | Scope revision is required for another account, dataset, or time scope. |
+| L07 | A follow-up about the source IP cites the same successful login as the timestamp answer. |
+| L08 | Authentication records cannot establish the person's identity or whether login attempts were automated. |
+| L09 | A valid in-scope follow-up works after an out-of-scope request is refused. |
+| L10 | A simulated model outage returns an explicit unavailable-answer message. |
+
+### Fixes and retest evidence
+
+| Finding | Fix | Verification |
+| --- | --- | --- |
+| The first multi-turn check found that the model prompt omitted prior answers. | `AnalysisService` supplies excerpts from accepted answers and their questions within the three most recent turns. | `FollowupReportTest` checks inclusion of recent context and exclusion of older or failed turns. |
+| The model counted five failures but incorrectly claimed the source contained no successful login. | `AuthenticationAnswer` counts canonical accepted records and cites the matching events. | L02 returned five failure citations and limited the claim to accepted records. |
+| The follow-up misstated what other events were available. | The source IP follow-up resolves the previous answer's citation against accepted login records. Multiple matching logins require clarification. | L07 returned the source IP and timestamp with the same evidence ID. The JUnit regression covers ambiguity. |
+| The model inferred automation from a login pattern that could also have a manual cause. | The authentication answer states the evidence limits for both identity and automation. | L08 reported both limits without attributing the activity to a person or an automated process. |
+| The first Windows runs encountered KUMA workspace cleanup errors under OneDrive. | The local runner uses a native temporary workspace and copies the evidence to the requested output directory. | The retest completed all ten local runs and preserved their twelve submissions. |
+
+The [evaluation profile](../evaluation/requirement.md) describes the behavioral
+requirements for the hosted course workflow. The official Case Generator and
+Judge require working DefuzeX access and credits. The hosted runs and Java
+trace export remain pending.
+
 ## Live model measurements
 
 On October 29, Windows setup reused local Ollama/Qwen: diagnostic completion took 2.50 seconds and validated model planning took 25.03 seconds with one request. A separate Windows synthetic investigation completed a cited 7 HIGH assessment in 30.54 seconds and follow-up in 26.14 seconds. Measurements include the applicable launcher overhead and are single-case observations.
