@@ -30,6 +30,45 @@ class FollowupReportTest {
     private Investigation ready(){var i=controller.start(new Request("Investigate <script>alert(1)</script> [alice]",new CaseScope("demo",store.currentVersion(),"alice",time,time.plusSeconds(60))));controller.acceptRulePlan(i.snapshot().id());return i;}
     private Investigation collected(){var i=ready();controller.run(i.snapshot().id());calls.set(0);prompts.clear();return i;}
     private String valid(){return "{\"text\":\"Review the cited event.\",\"evidenceIds\":[\"E1\"],\"limitations\":[\"Not causal proof\"]}";}
+    @Test void authenticationFactsUseOnlyAcceptedRecordsAndPreserveFollowupReference() {
+        store.ingest(new ImportBatch(List.of(
+                new Event("failure", time.plusSeconds(1), "login", "alice", "192.0.2.4",
+                        "host", "failure", "fixture#/1", "pending"),
+                new Event("other", time.plusSeconds(2), "login", "other-account", "192.0.2.9",
+                        "host", "failure", "fixture#/2", "pending"))));
+        var investigation = collected();
+        var id = investigation.snapshot().id();
+        mode = "offline";
+
+        var count = controller.ask(id, "How many failed logins are in the current records?");
+        assertEquals("There is 1 failed login event in the accepted records.", count.text());
+        assertEquals(1, count.evidenceIds().size());
+        assertFalse(count.limitations().get(0).contains("no success"));
+
+        var timeAnswer = controller.ask(id, "When did this account successfully sign in?");
+        assertTrue(timeAnswer.text().contains(time.toString()));
+        var source = controller.ask(id, "What is the source IP for that login?");
+        assertEquals("The selected login has no recorded source IP.", source.text());
+        assertEquals(timeAnswer.evidenceIds(), source.evidenceIds());
+
+        var identity = controller.ask(id, "Do these logs show who physically entered the credentials?");
+        assertTrue(identity.text().contains("do not identify"));
+        assertTrue(identity.text().contains("or establish whether the login attempts were automated"));
+        assertEquals(2, identity.evidenceIds().size());
+        assertEquals(0, calls.get());
+    }
+
+    @Test void citedAuthenticationQuestionsAskForClarificationWhenSeveralLoginsMatch() {
+        store.ingest(new ImportBatch(List.of(new Event("other-success", time.plusSeconds(2),
+                "login", "alice", "192.0.2.8", "host", "success", "fixture#/1", "pending"))));
+        var investigation = collected();
+        var id = investigation.snapshot().id();
+        var reply = controller.ask(id, "What time was the successful login?");
+        assertTrue(reply.text().contains("more than one login"));
+        assertEquals(2, reply.evidenceIds().size());
+        assertEquals(0, calls.get());
+    }
+
     @Test void followupIncludesOnlyRecentAcceptedTurnsAsContext() {
         var investigation = collected();
         var id = investigation.snapshot().id();

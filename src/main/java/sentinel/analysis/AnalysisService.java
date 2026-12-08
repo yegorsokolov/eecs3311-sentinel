@@ -54,7 +54,16 @@ public final class AnalysisService {
         var s=investigation.snapshot();if(s.scope()==null)throw new IllegalArgumentException("Scope clarification required.");
         // Scope widening is an explicit controller action, never inferred from model output.
         String q=question.toLowerCase(Locale.ROOT);if(q.contains("all accounts")||q.contains("another account")||q.contains("outside scope")||q.contains("different dataset"))throw new IllegalArgumentException("Explicit scope revision required.");
-        var selected=trusted(s).stream().limit(24).toList();if(selected.isEmpty())return new Answer("No accepted evidence is available for this case.",List.of(),List.of("Collect in-scope evidence before drawing conclusions"));
+        var evidence = trusted(s);
+        if (evidence.isEmpty()) {
+            return new Answer("No accepted evidence is available for this case.", List.of(),
+                    List.of("Collect in-scope evidence before drawing conclusions"));
+        }
+        if (store != null) {
+            var authenticationAnswer = AuthenticationAnswer.answer(store, s, evidence, q);
+            if (authenticationAnswer.isPresent()) return authenticationAnswer.get();
+        }
+        var selected = evidence.stream().limit(24).toList();
         for(int attempt=0;attempt<2;attempt++){
             budget.acquire();String reply=llm.complete(prompt("answer",s,selected,s.assessment()==null?null:s.assessment().severity(),question,attempt==0?"":"INVALID_SCHEMA_OR_CITATION"));
             try{Answer a=JsonCodec.decode(resolveRefs(reply,selected),Answer.class);if(a==null || a.evidenceIds().isEmpty() || !ids(selected).containsAll(a.evidenceIds()) || a.text().length()>8000)throw new IllegalArgumentException();return a;}
