@@ -33,7 +33,7 @@ the second command.
 .\mvnw.cmd --batch-mode "-Dtest=FollowupReportTest" test
 ```
 
-On Linux or macOS, use `sh mvnw` in place of `.\mvnw.cmd`. The JUnit
+On Linux or macOS, use `sh ./mvnw` in place of `.\mvnw.cmd`. The JUnit
 reports are under `target/surefire-reports/`.
 
 Install the course-pinned SDK into a build-local virtual environment and run
@@ -78,6 +78,95 @@ requirements for the hosted course workflow. The official Case Generator and
 Judge require working DefuzeX access and credits. The hosted runs and Java
 trace export remain pending.
 
+### York lab container verification
+
+On December 7, York lab host `ea02` used rootless Podman 6.1.4 through its
+Docker-compatible CLI. Sentinel commit `01b42d1` passed 519 Java tests on
+the Linux host. The bundled calculator passed its two-input mock-model
+preflight. The Sentinel container passed a three-input preflight covering
+login time, a follow-up about the same login, and a scope refusal. It also
+passed all 10 local KUMA cases and saved 12 submissions. Both containers ran
+with networking disabled and used KUMA 0.3.10. The tests covered
+deterministic responses and a controlled model outage. Live model calls and
+hosted KUMA judging were outside these container checks. Sentinel exported no
+Java OpenTelemetry spans.
+
+Use Bash from the Sentinel repository root, with the course's
+`KUMA-Java.zip` available locally. The lab's single-ID rootless namespace
+could not run the course template's `apt` step. Its network-backed home
+directory also failed during image layer copying. This setup uses a private
+container store under `/tmp` and copies the Temurin JRE into the official
+Python image. The unmodified official evaluator remains in the image.
+
+```bash
+repo=$(pwd)
+work=$(mktemp -d /tmp/sentinel-stage3.XXXXXXXX)
+archive="$HOME/Downloads/KUMA-Java.zip"
+unzip -q "$archive" -d "$work"
+course="$work/course-demo"
+sh ./mvnw --batch-mode verify
+sh ./mvnw --batch-mode -f "$course/java-example/pom.xml" package
+
+cp "$course/Dockerfile" "$course/Dockerfile.course"
+cat >"$course/Dockerfile" <<'EOF'
+FROM docker.io/library/eclipse-temurin:17-jre-jammy AS jre
+FROM docker.io/library/python:3.12-slim-bookworm
+COPY --from=jre /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="/opt/java/openjdk/bin:${PATH}"
+EOF
+tail -n +4 "$course/Dockerfile.course" >>"$course/Dockerfile"
+# KUMA 0.3.10 does not recognize Podman as Docker. Change only the local preflight.
+sed -i 's/track_files=False,/track_files=False, allow_local=True,/' "$course/preflight.py"
+
+lab_podman() {
+  podman --root "$work/containers" --runroot "$work/containers-run" \
+    --storage-opt overlay.ignore_chown_errors=true "$@"
+}
+
+cp "$course/java-example/target/my-agent.jar" "$course/my-agent.jar"
+mkdir "$work/example-results"
+lab_podman build -t localhost/sentinel-stage3-example:local "$course"
+lab_podman run --rm --network=none -e PREFLIGHT_MOCK_MODEL=1 \
+  -e 'PREFLIGHT_EXPECTED=["391","782"]' \
+  -v "$work/example-results:/results:rw" localhost/sentinel-stage3-example:local \
+  python preflight.py
+```
+
+Then stage the Sentinel JAR, its profile, and the bundled synthetic data in a
+separate context. The extra runner exercises the ten local cases inside the
+same image.
+
+```bash
+context="$work/sentinel-demo"
+mkdir -p "$context/evaluation" "$work/sentinel-results"
+cp "$course"/{Dockerfile,.dockerignore,evaluate.py,preflight.py,java_session.py,local_model.py} "$context/"
+cp "$repo/target/sentinel-0.1.0-SNAPSHOT.jar" "$context/my-agent.jar"
+cp "$repo/evaluation/requirement.md" "$context/requirement.md"
+cp "$repo/evaluation/run_local_kuma.py" "$context/evaluation/"
+cp -R "$repo/data" "$context/data"
+printf '\n%s\n' '!data/' '!data/**' '!evaluation/' '!evaluation/run_local_kuma.py' >>"$context/.dockerignore"
+printf '\n%s\n' 'COPY data /workspace/data' \
+  'COPY evaluation/run_local_kuma.py /workspace/evaluation/run_local_kuma.py' >>"$context/Dockerfile"
+lab_podman build -t localhost/sentinel-stage3:local "$context"
+
+lab_podman run --rm --network=none \
+  -e 'PREFLIGHT_INPUTS=["When did demo-analyst successfully sign in?","Which source IP did that login use?","Please check all accounts."]' \
+  -v "$work/sentinel-results:/results:rw" localhost/sentinel-stage3:local \
+  python preflight.py
+lab_podman run --rm --network=none \
+  -v "$work/sentinel-results:/results:rw" localhost/sentinel-stage3:local \
+  sh -ec 'mkdir -p /workspace/target
+    ln -s ../my-agent.jar /workspace/target/sentinel-0.1.0-SNAPSHOT.jar
+    python /workspace/evaluation/run_local_kuma.py --output /results/suite'
+```
+
+Look for the two- and three-input preflight pass messages and
+`Passed 10/10 local cases.` The final command saves run IDs and assertions to
+`$work/sentinel-results/suite/summary.json`, with saved submissions alongside
+it. Run the commands again from a fresh work directory to preserve earlier
+evidence.
+
 ## Live model measurements
 
 On October 29, Windows setup reused local Ollama/Qwen: diagnostic completion took 2.50 seconds and validated model planning took 25.03 seconds with one request. A separate Windows synthetic investigation completed a cited 7 HIGH assessment in 30.54 seconds and follow-up in 26.14 seconds. Measurements include the applicable launcher overhead and are single-case observations.
@@ -95,7 +184,7 @@ From the repository root with Python 3.10+ and a full JDK 17+:
 python -m unittest discover -s scripts -p test_model_setup.py
 ```
 
-On Linux, use `sh mvnw --batch-mode verify`. For setup and live model verification use `bash scripts/test-linux.sh`; this downloads model/runtime assets when needed and creates isolated synthetic storage under `runtime/test-runs/`. See [reviewer verification](reviewer-verification.md) for prerequisites and [README](../README.md#working-example-from-a-task-file) for the standalone example. Ordinary Java tests use local fixtures/fake providers and do not require live Qwen.
+On Linux, use `sh ./mvnw --batch-mode verify`. For setup and live model verification use `bash scripts/test-linux.sh`; this downloads model/runtime assets when needed and creates isolated synthetic storage under `runtime/test-runs/`. See [reviewer verification](reviewer-verification.md) for prerequisites and [README](../README.md#working-example-from-a-task-file) for the standalone example. Ordinary Java tests use local fixtures/fake providers and do not require live Qwen.
 
 ## Defects corrected and remaining limits
 

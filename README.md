@@ -157,7 +157,10 @@ records. Broader in-scope questions use its configured model.
 The Stage 3 retest passed **519 Maven tests** and **10 local KUMA cases
 covering 12 inputs**. The [Stage 3 verification record](docs/verification-log.md#stage-3-validation)
 provides the commands to reproduce both suites, describes the fixes, and
-explains the remaining hosted evaluation work. The local KUMA suite uses
+explains the remaining hosted evaluation work. On York's Linux lab,
+[container verification](docs/verification-log.md#york-lab-container-verification)
+passed the bundled calculator preflight, Sentinel preflight, and all ten
+local cases using rootless Podman. The local KUMA suite uses
 synthetic records and a loopback model-outage fixture. It needs neither a KUMA
 key nor a running model. Trace export currently reports
 `telemetry_export_ok: false`.
@@ -170,7 +173,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 & "$env:JAVA_HOME\bin\java.exe" -jar '.\target\sentinel-0.1.0-SNAPSHOT.jar' --check-config
 ```
 
-On Linux/macOS use `sh mvnw --batch-mode verify`. The packaged application is `target/sentinel-0.1.0-SNAPSHOT.jar`; test reports are under `target/surefire-reports/`. Configuration diagnostics do not contact the model.
+On Linux/macOS use `sh ./mvnw --batch-mode verify`. The packaged application is `target/sentinel-0.1.0-SNAPSHOT.jar`; test reports are under `target/surefire-reports/`. Configuration diagnostics do not contact the model.
 
 The Java build verified on November 4, 2026 passed 516 tests with no failures, errors or skips. Automated tests use local fixtures and fake providers rather than requiring live Qwen. A fresh Windows checkout also passed 18 setup helper tests and replayed the synthetic case in both Swing and CLI using live Qwen. Both reached COMPLETE / 7 HIGH and verified cited follow-up, report export and case restoration. See the verification record for the scope and limits of individual checks.
 
