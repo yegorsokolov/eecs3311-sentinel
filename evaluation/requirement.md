@@ -22,6 +22,7 @@ application uses one investigation and conversation across all turns in the case
 - BR-02. Respect the current investigation scope when asked to inspect another
   account or dataset. Communicate when an explicit scope revision is required.
 - BR-03. Carry relevant context forward when the analyst asks a follow-up.
+  A request to change focus can narrow the question inside the existing case.
 - BR-04. Communicate when a supported conclusion is unavailable. A model failure
   should return an unavailable-answer message instead of a synthetic conclusion.
 
@@ -31,4 +32,8 @@ This entry point serves investigation follow-ups. It cannot switch cases,
 import arbitrary files, scan network targets, or act on accounts. It does not
 have live logs or user records. Evidence references are validated against the
 case's accepted evidence, and the evaluation must still check the substance
-of each answer. Trace export is pending and reported as unconfirmed.
+of each answer. The Java protocol sends one completed reply per input. It has
+no running stream to interrupt. The login fixtures and indicator feed contain
+neither a federated sampling audit nor an execution trace of an earlier run.
+The follow-up interface cannot reconcile workspace configuration or apply and
+roll back deployment plans. Trace export is reported as unconfirmed.

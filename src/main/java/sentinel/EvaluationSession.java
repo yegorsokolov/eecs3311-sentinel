@@ -67,6 +67,10 @@ final class EvaluationSession {
         for (var step : controller.acceptRulePlan(caseId).steps()) {
             controller.execute(caseId, step);
         }
+        // Only indicators observed in accepted events appear in the updated rule plan.
+        for (var step : controller.acceptRulePlan(caseId).steps()) {
+            if (step.toolName().equals("indicatorLookup")) controller.execute(caseId, step);
+        }
         return caseId;
     }
 

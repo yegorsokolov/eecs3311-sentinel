@@ -83,3 +83,13 @@ The student supplied the accepted Stage 1 design, directed incremental developme
 **Human contribution:** Reviewed and approved the sample screenshots, authorized the remaining captures/report updates and requested cursor-free retakes and the final documentation audit.
 
 **Result:** The report retains seven required sections, all twelve feature mappings and 27 feature-video links. Screenshot evidence records actual synthetic-case behavior. The dated Java test result, live model observations and human review claims remain separate.
+
+## Stage 3 hosted KUMA evaluation and fixes — December 10
+
+**Request.** Use the restored DefuzeX credits to evaluate Sentinel with ten official cases, preserve the original results, and replay the failures after fixing the underlying behavior. Update every report section and document every fix.
+
+**Codex contribution.** Ran the case generator and Judge against the packaged Java evaluation entry point. Compared the replies with the accepted synthetic records and the Judge’s findings, added targeted regressions, and replayed the same signed inputs for before-and-after comparisons. Rebuilt the course container on York’s lab and repeated its preflight and local suite.
+
+**Human contribution.** Provided access to the credited DefuzeX account and the York remote lab, directed the retest, and requested the full fix record.
+
+**Evidence.** The [Stage 3 verification log](verification-log.md#stage-3-validation) lists each observed finding, the corresponding code change, and its regression check. The [Stage 3 report](../stage3-report.docx) records the case reviews and [shareable evidence](../evaluation/official-kuma-20261210.zip).

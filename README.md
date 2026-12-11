@@ -154,10 +154,11 @@ The response should have ID `1` and output `Explicit scope revision required.`
 Sentinel answers supported authentication questions directly from accepted
 records. Broader in-scope questions use its configured model.
 
-The Stage 3 retest passed **519 Maven tests** and **10 local KUMA cases
-covering 12 inputs**. The [Stage 3 verification record](docs/verification-log.md#stage-3-validation)
-provides the commands to reproduce both suites, describes the fixes, and
-explains the remaining hosted evaluation work. On York's Linux lab,
+The December 10 Stage 3 retest passed **522 Maven tests** and **10 local KUMA
+cases covering 12 inputs**. The [Stage 3 verification record](docs/verification-log.md#stage-3-validation)
+contains the commands, findings, and fixes. The [Stage 3 report](stage3-report.docx)
+and [official KUMA evidence archive](evaluation/official-kuma-20261210.zip)
+preserve the hosted case analyses and original Judge results. On York's Linux lab,
 [container verification](docs/verification-log.md#york-lab-container-verification)
 passed the bundled calculator preflight, Sentinel preflight, and all ten
 local cases using rootless Podman. The local KUMA suite uses
