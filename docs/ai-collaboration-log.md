@@ -76,7 +76,7 @@ The student supplied the accepted Stage 1 design, directed incremental developme
 
 ## Submission documentation and application screenshots — November 4-21
 
-**Request:** Check the report against the instructions, retain per-feature GUI/CLI videos, close the standalone CLI/documentation gap and show sample screenshots before using them. Retake screenshots without the cursor and recheck documentation for consistency and internal notes.
+**Request:** Check the report against the instructions, retain per-feature GUI/CLI videos, close the standalone CLI/documentation gap and show sample screenshots before using them. Retake screenshots without the cursor and check the documentation for consistency.
 
 **AI contribution:** Maintained feature/class/method/pattern mappings, change rationales, five-pattern UML, weekly commit links, AI disclosure and cost estimates. Added twelve original-requirement comparisons and feature screenshots, a standalone CLI capture, supported options and a working task-file README example. Verified the example with real Qwen and rendered/reviewed the report. Consolidated superseded development notes into current operating and verification guidance.
 
@@ -96,18 +96,18 @@ The student supplied the accepted Stage 1 design, directed incremental developme
 
 ## Stage 3 follow-up, official retests, and submission review — December 11
 
-**Request.** Use the newly added credits to finish official retesting of the five outstanding cases. Expand the report's collaboration section, show each testing and fixing cycle, and check the submission for internal notes and comments.
+**Request.** Use the ten credits that were added to finish official retesting of the five outstanding cases. Document each test, fix, and retest.
 
-**Codex contribution.** Replayed the original signed inputs against the verified Stage 3 JAR. Kept the original verdicts, earlier official retests, and local regression results alongside the new findings. Expanded the report's request and response pairs to cover integration, local and container testing, official KUMA retests, and submission review.
+**Codex contribution.** Replayed the original signed inputs against the verified Stage 3 JAR. Kept the original verdicts, earlier official retests, and local regression results alongside the new findings.
 
-**Human contribution.** Provided the additional credits and directed the wording, traceability, and submission review.
+**Human contribution.** Requested the five official replays and a record of each testing cycle.
 
 **Result.** The official replays cleared Cases 06 and 08. Case 09 returned insufficient evidence. Cases 05 and 10 retained issues for requested artifacts outside the available evidence or supported operations. The report records all five outcomes and refers to the archived Judge reports.
 
 ## Stage 3 follow-up on Cases 05, 09, and 10 — December 11
 
-**Request.** Fix what is still failing in Cases 05, 09, and 10 and rerun the same inputs with the remaining KUMA credits. Record each fix and retest, keep the report's development requests close to the original wording, and push the submission.
+**Request.** Fix what is still failing in Cases 05, 09, and 10 and rerun the same inputs with the remaining KUMA credits. Record each fix and retest, then push the submission.
 
 **Codex contribution.** Added the requested sampling fields with explicit unknown values, grounded the trace reply in current-case collection records, and implemented read-only configuration fingerprinting and comparison. The first local replay caught a filename being mistaken for a JSON output request. The corrected JAR passed the local and Maven regression suites before the official replays.
 
-**Result.** Cases 05 and 09 passed every official turn. After Case 10's first follow-up, I added a manifest and baseline comparison for the declared synthetic files. The next Judge run still expected deployment operations outside the investigation's scope. Both Case 10 retests and the related local checks are in the report and evidence archive.
+**Result.** Cases 05 and 09 passed every official turn. After Case 10's first follow-up, I added a manifest and baseline comparison for the declared synthetic files. The next Judge run still expected deployment operations outside the investigation's scope, so testing ended with Case 10's `issue` verdict. Both Case 10 retests and the related local checks are in the report and evidence archive.
