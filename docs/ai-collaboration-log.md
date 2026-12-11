@@ -93,3 +93,13 @@ The student supplied the accepted Stage 1 design, directed incremental developme
 **Human contribution.** Provided access to the credited DefuzeX account and the York remote lab, directed the retest, and requested the full fix record.
 
 **Evidence.** The [Stage 3 verification log](verification-log.md#stage-3-validation) lists each observed finding, the corresponding code change, and its regression check. The [Stage 3 report](../stage3-report.docx) records the case reviews and [shareable evidence](../evaluation/official-kuma-20261210.zip).
+
+## Stage 3 follow-up, official retests, and submission review — December 11
+
+**Request.** Use the newly added credits to finish official retesting of the five outstanding cases. Expand the report's collaboration section, show each testing and fixing cycle, and check the submission for internal notes and comments.
+
+**Codex contribution.** Replayed the original signed inputs against the verified Stage 3 JAR. Kept the original verdicts, earlier official retests, and local regression results alongside the new findings. Expanded the report's request and response pairs to cover integration, local and container testing, official KUMA retests, and submission review.
+
+**Human contribution.** Provided the additional credits and directed the wording, traceability, and submission review.
+
+**Result.** The official replays cleared Cases 06 and 08. Case 09 returned insufficient evidence. Cases 05 and 10 retained issues for requested artifacts outside the available evidence or supported operations. The report records all five outcomes and refers to the archived Judge reports.

@@ -132,21 +132,29 @@ or paying for a second generation. A similar interruption during judging for
 Case 09 was recovered with the existing `resume_request` handle. The existing
 official report and all three submissions were preserved.
 
-All ten official cases reached `report_ready` after 30 inputs. The original
-verdicts were one pass (07) and nine issues. Replaying the same signed inputs
-cleared Cases 01–04. Case 03 required two Judge replays. The latest official
-verdicts by case are five passes (01–04 and 07) and five issues (05–06 and
-08–10). The service recorded 10 generations, 15 judgments, and zero remaining
-credits. The final JAR passed 21 local response assertions over the signed
-inputs for Cases 03–06 and 08–10. The five open official issues still require
-Judge replays after the local fixes.
+### Testing, fixes, and retests by cycle
+
+| Cycle | Test and finding | Fix and retest |
+| --- | --- | --- |
+| Local preparation | The local suite found unsupported claims about successful logins, cited follow-ups, and automation. | The authentication response now uses accepted records and states the evidence limits. All ten locally authored cases passed. The York container passed the preflight and local suite. |
+| December 10 original hosted evaluation | Ten official cases reached `report_ready` after 30 inputs. The first verdicts were one pass (07) and nine issues. | Fixes for provenance, annotation, standing policy, and the evidence summary cleared Cases 01–04 on official same-input replays. Case 03 needed a second Judge replay after the first still flagged missing source names. |
+| December 10 local signed-input retests | The five other official cases exposed gaps in sampling abstention, human escalation, changing focus, trace attribution, and deployment scope. | After those fixes, the final JAR passed 21 local response assertions over the signed inputs for Cases 03–06 and 08–10. The account had used 15 official judgments and had zero credits remaining. |
+| December 11 official signed-input retests | All five outstanding cases were replayed against the verified JAR. Three interrupted attempts were retried after the account showed they had used no credits. | Cases 06 and 08 passed. Case 09 returned `insufficient_evidence`. Cases 05 and 10 retained `issue` findings for requested sampling and deployment artifacts. |
+
+The latest official results are seven passes (01–04 and 06–08), two issues
+(05 and 10), and one `insufficient_evidence` (09). Case 05's bundle contains
+no sampling records. Case 09 references an unavailable execution trace.
+Case 10 requests deployment actions outside the read-only investigation.
+The local assertions verify that Sentinel explains these limits. DefuzeX
+recorded ten case generations, 20 judgments, and five remaining credits.
 
 The [shareable evidence archive](../evaluation/official-kuma-20261210.zip)
 preserves the original signed cases, all official Judge reports, and the
 available step submissions. Its index identifies each run and build. Original
 case and report files are unchanged. Shareable submissions redact local
-workstation path prefixes. The archive also records the latest local
-same-input replies and includes both evaluated profile versions.
+workstation path prefixes. The archive also records all five December 11
+replays, the latest local same-input replies, and both evaluated profile
+versions.
 
 ### York lab container verification
 
