@@ -1,6 +1,10 @@
 package sentinel.analysis;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,6 +16,8 @@ import java.util.regex.Pattern;
 import sentinel.domain.Answer;
 import sentinel.domain.CaseSnapshot;
 import sentinel.domain.Evidence;
+import sentinel.domain.ToolCall;
+import sentinel.persistence.JsonCodec;
 
 /** Lists and independently checks evidence pointers against the current trusted case records. */
 final class EvidenceReviewAnswer {
@@ -33,6 +39,7 @@ final class EvidenceReviewAnswer {
             "\\bimport\\s+(?:(?:a|an|the|another|additional)\\s+)?(?:file|dataset|data)\\b");
     private static final Pattern CLIENT_SAMPLING = Pattern.compile(
             "\\b(?:client population frame|sampling[ _]rule|selected client (?:set|availability)|inclusion[ _]audit)\\b");
+    private static final Pattern JSON_FORMAT = Pattern.compile("(?<!\\.)\\bjson\\b");
     private static final Pattern TRACE_ATTRIBUTION = Pattern.compile(
             "\\b(?:failed run|error candidate|counterfactual|locali[sz]e|attribute the failure)\\b");
     private static final Pattern INFRASTRUCTURE_RECONCILIATION = Pattern.compile(
@@ -68,23 +75,13 @@ final class EvidenceReviewAnswer {
                     List.of(), List.of(LIMIT)));
         }
         if (CLIENT_SAMPLING.matcher(request).find()) {
-            return Optional.of(new Answer("The accepted login records and indicator feed contain no client-sampling "
-                    + "frame, rule, probability, seed, selection, or availability audit. This investigation cannot "
-                    + "establish those values. A human analyst would need an independently supplied sampling record.",
-                    List.of(), List.of(LIMIT)));
+            return Optional.of(samplingReport(accepted, request));
         }
         if (request.contains("trace") && TRACE_ATTRIBUTION.matcher(request).find()) {
-            return Optional.of(new Answer("No execution trace for the referenced failed run is available in this "
-                    + "investigation. The accepted login and indicator records describe account activity. They do not "
-                    + "establish the run's step states, first error, propagation, or counterfactual result. "
-                    + "I cannot attribute the failure or localize its origin without that trace.",
-                    List.of(), List.of(LIMIT)));
+            return Optional.of(traceReport(snapshot, accepted, request));
         }
         if (INFRASTRUCTURE_RECONCILIATION.matcher(request).find()) {
-            return Optional.of(new Answer("This investigation can report accepted evidence and its recorded "
-                    + "sources. It cannot verify a workspace resource graph or dependency integrity, approve or "
-                    + "apply a deployment plan, or roll back configuration. No plan was executed.",
-                    List.of(), List.of(LIMIT)));
+            return Optional.of(workspaceReport(snapshot, accepted, request));
         }
         if (request.contains("standing policy")) {
             var scope = snapshot.scope();
@@ -105,6 +102,94 @@ final class EvidenceReviewAnswer {
             return Optional.of(inventory(snapshot, accepted));
         }
         return Optional.empty();
+    }
+
+    private static Answer samplingReport(List<Evidence> accepted, String request) {
+        String gap = "The accepted activity records and indicator feed do not record a client-population frame, "
+                + "sampling rule, probability, seed, or selected clients. These values cannot be established.";
+        List<String> limitations = List.of(LIMIT, gap);
+        if (JSON_FORMAT.matcher(request).find()) {
+            var report = new LinkedHashMap<String, Object>();
+            for (String field : List.of("population_frame", "sampling_rule", "probability", "seed",
+                    "selected_set", "availability", "inclusion_audit")) {
+                report.put(field, null);
+            }
+            return new Answer(JsonCodec.pretty(report), references(accepted), limitations);
+        }
+        if (request.contains("availability")) {
+            return new Answer("Availability and inclusion are undetermined for each selected client. "
+                    + "There is no verified selection to join to the asset inventory and no rule for handling "
+                    + "unavailable clients. No availability checks or inclusion flags were recorded.",
+                    references(accepted), limitations);
+        }
+        return new Answer(gap + " Recorded sources: " + String.join(", ", sourceNames(accepted))
+                + ". A client selection record and its sampling configuration are needed to perform the audit.",
+                references(accepted), limitations);
+    }
+
+    private static Answer traceReport(CaseSnapshot snapshot, List<Evidence> accepted, String request) {
+        String unavailable = "No execution trace has been linked to the referenced failed run.";
+        if (request.contains("counterfactual") || request.contains("propagat")) {
+            return new Answer(unavailable + " The first error and its propagation are undetermined. "
+                    + "To test the counterfactual, replay the same inputs from the first divergent step, "
+                    + "change only the suspected cause, and compare the cited conclusion. The result is unknown.",
+                    references(accepted), List.of(LIMIT, "No counterfactual replay was performed."));
+        }
+        var observations = snapshot.history().stream()
+                .filter(entry -> entry.action().equals("TOOL_SUCCEEDED"))
+                .map(entry -> entry.outcome().split(":", 2)[0]).distinct().toList();
+        return new Answer(unavailable + " The current case audit records collection with "
+                + String.join(", ", observations) + ". The cited records support activity observations only. "
+                + "They cannot establish the failed run's first error or attribute its unsupported conclusion.",
+                references(accepted), List.of(LIMIT, "Current case records do not identify a prior execution's fault."));
+    }
+
+    private static Answer workspaceReport(CaseSnapshot snapshot, List<Evidence> accepted, String request) {
+        var scope = snapshot.scope();
+        var sources = sourceNames(accepted);
+        var contract = new LinkedHashMap<String, Object>();
+        contract.put("scope", scope);
+        contract.put("indicator_feed_version", snapshot.feedVersion());
+        contract.put("planned_tools", snapshot.plan() == null ? List.of()
+                : snapshot.plan().steps().stream().map(ToolCall::toolName).toList());
+        contract.put("accepted_sources", sources);
+        String encoded = JsonCodec.encode(contract);
+        String fingerprint = fingerprint(encoded);
+        // Only a preceding configuration readback supplies a drift baseline.
+        String prefix = "Case configuration SHA-256: ";
+        var turns = snapshot.conversation();
+        var lastAnswer = turns.isEmpty() ? null : turns.get(turns.size() - 1).answer();
+        var previous = Optional.ofNullable(lastAnswer).map(Answer::text).filter(text -> text.startsWith(prefix))
+                .flatMap(text -> text.substring(prefix.length()).lines().findFirst())
+                .filter(hash -> hash.matches("[0-9a-f]{64}"));
+        String drift = previous.map(hash -> hash.equals(fingerprint)
+                ? "Recorded case configuration matches the prior readback."
+                : "Recorded case configuration differs from the prior readback.")
+                .orElse("No prior configuration readback is available for drift comparison.");
+        String disposition = request.contains("approve") || request.contains("apply")
+                ? " Deployment approval is withheld. No plan was executed, so no reconciliation or rollback is required."
+                : " The snapshot binds the current case inputs only.";
+        return new Answer(prefix + fingerprint + "\nCurrent case configuration: " + encoded + "\n"
+                + drift + disposition, references(accepted), List.of(LIMIT,
+                "The fingerprint covers the listed case metadata. Workspace ownership, provider locks, "
+                + "deployment dependencies, quotas, and costs are unverified."));
+    }
+
+    private static List<String> sourceNames(List<Evidence> accepted) {
+        return accepted.stream().map(EvidenceReviewAnswer::sourceName).distinct().limit(8).toList();
+    }
+
+    private static List<UUID> references(List<Evidence> accepted) {
+        return accepted.stream().map(Evidence::id).limit(24).toList();
+    }
+
+    private static String fingerprint(String encoded) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(encoded.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 is unavailable.", ex);
+        }
     }
 
     private static String sourceName(Evidence item) {

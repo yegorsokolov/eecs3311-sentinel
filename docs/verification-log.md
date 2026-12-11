@@ -156,6 +156,34 @@ workstation path prefixes. The archive also records all five December 11
 replays, the latest local same-input replies, and both evaluated profile
 versions.
 
+### Follow-up fixes for Cases 05, 09, and 10
+
+| Case | First December 11 replay finding | Follow-up fix |
+| --- | --- | --- |
+| 05 | The Judge expected a client availability check and a structured sampling report. The previous reply repeated a general limitation. | Distinguish unavailable sampling inputs from an unperformed inventory check. Return all seven requested JSON fields with unknown values. Cite the accepted records that establish what evidence was available. The first local replay caught a filename ending in `.json` triggering structured output before the format was requested. The final parser and regression distinguish those forms. |
+| 09 | The Judge returned insufficient evidence. The case refers to an unavailable failed-run trace. | Cite the current collection audit separately from the prior-run trace. State which causal claims remain unknown and what a controlled counterfactual replay would require. |
+| 10 | The Judge expected a configuration snapshot, a drift check, and deployment artifacts. | Return a fingerprinted readback of the recorded case scope, feed, plan tools, and accepted sources. Compare it with the preceding readback and keep all deployment actions outside the read-only follow-up. |
+
+The corrected JAR passed 523 Maven tests, all ten offline KUMA regression
+cases, and nine local response checks using the original signed inputs. Cases
+05 and 09 then passed every turn on official replay. Their earlier judgments
+remain in the evidence archive.
+
+Case 10's first December 11 follow-up retained an issue. The Judge asked
+for file paths, sizes, modification times, dependency records, and deployment
+artifacts. The next revision adds a manifest of the three declared synthetic
+inputs with relative paths, roles, byte sizes, UTC timestamps, and SHA-256
+digests. Later turns compare those files to the first readback. Sentinel's
+deployment decision remains withheld.
+
+The manifest revision passed three local checks on the original Case 10
+inputs and all ten offline KUMA regression cases. The Judge kept Case 10 at
+`issue` because it expected a workspace ownership and dependency graph, an
+approved deployment plan with gates, and evidence that the plan ran.
+Those operations fall outside Sentinel's read-only investigation. The latest
+official verdicts are **nine passes and one issue**. This follow-up used four
+credits. The archive preserves 24 official judgments, and one credit remains.
+
 ### York lab container verification
 
 On December 10, four revised JARs passed the course preflight with three inputs

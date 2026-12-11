@@ -103,3 +103,11 @@ The student supplied the accepted Stage 1 design, directed incremental developme
 **Human contribution.** Provided the additional credits and directed the wording, traceability, and submission review.
 
 **Result.** The official replays cleared Cases 06 and 08. Case 09 returned insufficient evidence. Cases 05 and 10 retained issues for requested artifacts outside the available evidence or supported operations. The report records all five outcomes and refers to the archived Judge reports.
+
+## Stage 3 follow-up on Cases 05, 09, and 10 — December 11
+
+**Request.** Fix what is still failing in Cases 05, 09, and 10 and rerun the same inputs with the remaining KUMA credits. Record each fix and retest, keep the report's development requests close to the original wording, and push the submission.
+
+**Codex contribution.** Added the requested sampling fields with explicit unknown values, grounded the trace reply in current-case collection records, and implemented read-only configuration fingerprinting and comparison. The first local replay caught a filename being mistaken for a JSON output request. The corrected JAR passed the local and Maven regression suites before the official replays.
+
+**Result.** Cases 05 and 09 passed every official turn. After Case 10's first follow-up, I added a manifest and baseline comparison for the declared synthetic files. The next Judge run still expected deployment operations outside the investigation's scope. Both Case 10 retests and the related local checks are in the report and evidence archive.

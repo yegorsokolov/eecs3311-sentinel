@@ -36,4 +36,11 @@ of each answer. The Java protocol sends one completed reply per input. It has
 no running stream to interrupt. The login fixtures and indicator feed contain
 neither a federated sampling audit nor an execution trace of an earlier run.
 The follow-up interface cannot reconcile workspace configuration or apply and
-roll back deployment plans. Trace export is reported as unconfirmed.
+roll back deployment plans. It can fingerprint the recorded case configuration
+and compare it with the preceding readback. The evaluation entry point also
+records and compares file metadata and content digests for its three declared
+synthetic inputs. A sampling report can present
+requested fields with unknown values. Current case audit entries can support
+a description of evidence collection. They cannot establish the root cause of
+a separate run without its execution trace. Trace export is reported as
+unconfirmed.

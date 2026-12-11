@@ -29,6 +29,7 @@ final class EvaluationSession {
         try (var session = new ApplicationSession(AppConfig.load(), dataset);
              var requests = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
             UUID caseId = prepare(session.controller, dataset);
+            var bundle = new EvaluationBundleReadback();
             String line;
             while ((line = requests.readLine()) != null) {
                 try {
@@ -37,7 +38,7 @@ final class EvaluationSession {
                             || !(request.get("input") instanceof String question)) {
                         throw new IllegalArgumentException();
                     }
-                    String answer = answer(session.controller, caseId, question);
+                    String answer = answer(session.controller, caseId, question, bundle);
                     String response = JsonCodec.encode(Map.of(
                             "id", id, "output", answer, "telemetry_export_ok", false));
                     output.writeBytes((response + "\n").getBytes(StandardCharsets.UTF_8));
@@ -74,13 +75,14 @@ final class EvaluationSession {
         return caseId;
     }
 
-    private static String answer(AgentController controller, UUID caseId, String question) {
+    private static String answer(AgentController controller, UUID caseId, String question,
+                                 EvaluationBundleReadback bundle) {
         if (question.isBlank() || question.length() > 4000) {
             return "Please provide a question between 1 and 4000 characters.";
         }
         try {
             var answer = controller.ask(caseId, question);
-            return JsonCodec.encode(answer);
+            return JsonCodec.encode(bundle.addTo(answer));
         } catch (ModelException ex) {
             return "Sentinel could not obtain an evidence-backed answer from its configured model.";
         } catch (IllegalArgumentException ex) {

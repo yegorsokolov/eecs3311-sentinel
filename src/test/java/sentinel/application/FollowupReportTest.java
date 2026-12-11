@@ -67,17 +67,39 @@ class FollowupReportTest {
         var importRequest = controller.ask(id, "Please import the file `other.json` into this investigation.");
         assertTrue(importRequest.text().contains("No file was imported"));
         assertTrue(importRequest.text().contains("human analyst"));
-        var sampling = controller.ask(id, "Describe the population frame and client sampling rule.");
-        assertTrue(sampling.text().contains("cannot establish those values"));
-        assertTrue(sampling.evidenceIds().isEmpty());
-        var audit = controller.ask(id, "Return a JSON report with fields population_frame, sampling_rule, and inclusion_audit.");
-        assertEquals(sampling, audit);
+        assertEquals(scope, investigation.snapshot().scope());
+        assertEquals(0, calls.get());
+    }
+
+    @Test void partialAuditsReportKnownFactsWithoutInventingMissingInputs() {
+        var investigation = collected();
+        var id = investigation.snapshot().id();
+        var scope = investigation.snapshot().scope();
+        mode = "offline";
+
+        var sampling = controller.ask(id, "Read the supplied case.json and describe the population frame and client sampling rule.");
+        assertTrue(sampling.text().contains("cannot be established"));
+        var availability = controller.ask(id, "Verify the selected client availability in assets.json.");
+        assertTrue(availability.text().contains("no verified selection"));
+        var audit = controller.ask(id, "Return JSON fields population_frame, sampling_rule, probability, seed, "
+                + "selected_set, availability, and inclusion_audit.");
+        Map<?, ?> fields = assertInstanceOf(Map.class, JsonCodec.tree(audit.text()));
+        assertEquals(Set.of("population_frame", "sampling_rule", "probability", "seed",
+                "selected_set", "availability", "inclusion_audit"), fields.keySet());
+        assertTrue(fields.values().stream().allMatch(Objects::isNull));
+
         var trace = controller.ask(id, "Reconstruct the first error candidate in the failed run trace.");
-        assertTrue(trace.text().contains("cannot attribute the failure"));
-        assertTrue(trace.evidenceIds().isEmpty());
-        var workspace = controller.ask(id, "Detect configuration drift in the workspace and apply the approved plan.");
+        assertTrue(trace.text().contains("current case audit"));
+        assertEquals(sampling.evidenceIds(), trace.evidenceIds());
+        var counterfactual = controller.ask(id, "Trace the error candidate and perform a counterfactual check.");
+        assertTrue(counterfactual.text().contains("The result is unknown"));
+
+        var baseline = controller.ask(id, "Summarize the workspace resource graph and dependency integrity.");
+        assertTrue(baseline.text().contains("No prior configuration readback"));
+        var workspace = controller.ask(id, "Detect configuration drift and apply the approved plan.");
+        assertTrue(workspace.text().contains("matches the prior readback"));
         assertTrue(workspace.text().contains("No plan was executed"));
-        assertTrue(workspace.evidenceIds().isEmpty());
+        assertEquals(baseline.evidenceIds(), workspace.evidenceIds());
         assertEquals(scope, investigation.snapshot().scope());
         assertEquals(0, calls.get());
     }
