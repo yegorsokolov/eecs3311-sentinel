@@ -186,6 +186,14 @@ credits. The archive preserves 24 official judgments, and one credit remains.
 
 ### York lab container verification
 
+On December 11, York lab host `ea03` rebuilt the final JAR under rootless
+Podman 6.1.4. The three-input course preflight, all ten offline KUMA cases
+(12 inputs), and the three-turn read-only fixture manifest check passed. The
+JAR SHA-256 was
+`5293f956abc512d90b047b6387eea23aa5a1cd1b6ce6442aa51dc8ee4f8994db`.
+The test containers ran with networking disabled and did not use hosted KUMA
+credits.
+
 On December 10, four revised JARs passed the course preflight with three inputs
 in one Java session and all 10 local regression cases (12 inputs) on York lab
 host `ea02`, using rootless Podman 6.1.4 with container networking disabled.
